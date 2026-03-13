@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Buzón CUC Escucha</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;600;700&family=DM+Serif+Display:ital@0;1&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:        #0a0f1e;
+      --surface:   #161b22;
+      --border:    #30363d;
+      --accent:    #3fb950;
+      --accent2:   #58a6ff;
+      --text:      #e6edf3;
+      --muted:     #8b949e;
+      --danger:    #f85149;
+    }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 1rem 4rem;
+    }
+
+    /* ── HEADER ── */
+    header {
+      width: 100%;
+      max-width: 680px;
+      padding: 3.5rem 0 2.5rem;
+      text-align: center;
+      position: relative;
+    }
+
+    .badge {
+      display: inline-block;
+      font-size: .7rem;
+      font-weight: 600;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      color: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 999px;
+      padding: .25rem .85rem;
+      margin-bottom: 1.4rem;
+    }
+
+    header h1 {
+      font-family: 'DM Serif Display', serif;
+      font-size: clamp(2rem, 6vw, 3.2rem);
+      line-height: 1.1;
+      letter-spacing: -.02em;
+      color: var(--text);
+    }
+
+    header h1 span {
+      font-style: italic;
+      color: var(--accent2);
+    }
+
+    header p {
+      margin-top: 1rem;
+      font-size: .95rem;
+      color: var(--muted);
+      line-height: 1.7;
+      max-width: 480px;
+      margin-inline: auto;
+    }
+
+    /* ── CARD ── */
+    .card {
+      width: 100%;
+      max-width: 680px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 2.5rem;
+    }
+
+    /* ── FORM ── */
+    .form-grid {
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: .45rem;
+    }
+
+    label {
+      font-size: .78rem;
+      font-weight: 600;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    input, select, textarea {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: .92rem;
+      padding: .75rem 1rem;
+      width: 100%;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    input::placeholder, textarea::placeholder {
+      color: var(--muted);
+      opacity: .6;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent2);
+      box-shadow: 0 0 0 3px rgba(88,166,255,.15);
+    }
+
+    select {
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238b949e' stroke-width='2'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 1rem center;
+      padding-right: 2.5rem;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 130px;
+    }
+
+    /* ── SUBMIT ── */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+      width: 100%;
+      padding: .9rem 1.5rem;
+      margin-top: .5rem;
+      background: var(--accent);
+      color: #0d1117;
+      font-family: 'Sora', sans-serif;
+      font-size: .92rem;
+      font-weight: 700;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: opacity .2s, transform .15s;
+    }
+
+    .btn:hover { opacity: .88; transform: translateY(-1px); }
+    .btn:active { transform: translateY(0); }
+
+    /* ── SUCCESS ── */
+    #success {
+      display: none;
+      text-align: center;
+      padding: 2rem 1rem;
+      animation: fadeIn .5s ease forwards;
+    }
+
+    #success .check {
+      font-size: 3rem;
+      line-height: 1;
+    }
+
+    #success h2 {
+      font-family: 'DM Serif Display', serif;
+      font-size: 1.6rem;
+      margin-top: 1rem;
+    }
+
+    #success p {
+      color: var(--muted);
+      margin-top: .5rem;
+      font-size: .9rem;
+    }
+
+    #success .btn-reset {
+      margin-top: 1.5rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-family: 'Sora', sans-serif;
+      font-size: .85rem;
+      font-weight: 600;
+      padding: .55rem 1.2rem;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: border-color .2s;
+    }
+    #success .btn-reset:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* ── FOOTER ── */
+    footer {
+      margin-top: 2.5rem;
+      font-size: .78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+  </style>
+</head>
+<body>
+
+  <header>
+    <span class="badge">Facultad de Ingeniería · CUC</span>
+    <h1>Buzón <span>CUC Escucha</span></h1>
+    <p>Tu voz importa. Comparte sugerencias para mejorar el bienestar estudiantil, clases, servicios e inclusión.</p>
+  </header>
+
+  <div class="card">
+    <!-- FORM -->
+    <form id="buzonForm" class="form-grid" novalidate>
+
+      <div class="field">
+        <label for="nombre">Nombre completo</label>
+        <input id="nombre" type="text" placeholder="Ej. María García López" required />
+      </div>
+
+      <div class="field">
+        <label for="correo">Correo institucional</label>
+        <input id="correo" type="email" placeholder="usuario@cuc.edu.co" required />
+      </div>
+
+      <div class="field">
+        <label for="programa">Programa académico</label>
+        <select id="programa" required>
+          <option value="" disabled selected>Selecciona tu programa…</option>
+          <option>Ingeniería de Sistemas</option>
+          <option>Ingeniería Civil</option>
+          <option>Ingeniería Industrial</option>
+          <option>Ingeniería Electrónica</option>
+          <option>Ingeniería Ambiental</option>
+          <option>Otro</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="categoria">Categoría de la sugerencia</label>
+        <select id="categoria">
+          <option value="" disabled selected>¿Sobre qué es tu sugerencia?</option>
+          <option>Bienestar estudiantil</option>
+          <option>Servicios universitarios</option>
+          <option>Clases y docentes</option>
+          <option>Inclusión y diversidad</option>
+          <option>Infraestructura</option>
+          <option>Otra</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label for="mensaje">Tu sugerencia</label>
+        <textarea id="mensaje" placeholder="Describe tu idea o sugerencia con el mayor detalle posible…" required></textarea>
+      </div>
+
+      <button type="submit" class="btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+        Enviar sugerencia
+      </button>
+    </form>
+
+    <!-- SUCCESS STATE -->
+    <div id="success">
+      <div class="check">✅</div>
+      <h2>¡Gracias por tu sugerencia!</h2>
+      <p>Tu mensaje fue recibido. La Facultad de Ingeniería lo tendrá en cuenta.</p>
+      <button class="btn-reset" onclick="resetForm()">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 .49-4.95"/></svg>
+        Enviar otra sugerencia
+      </button>
+    </div>
+  </div>
+
+  <footer>© 2025 Corporación Universidad de la Costa · Facultad de Ingeniería</footer>
+
+  <script>
+    const form = document.getElementById('buzonForm');
+    const successDiv = document.getElementById('success');
+
+    form.addEventListener('submit', e => {
+      e.preventDefault();
+
+      // Basic validation
+      const nombre   = document.getElementById('nombre').value.trim();
+      const correo   = document.getElementById('correo').value.trim();
+      const programa = document.getElementById('programa').value;
+      const mensaje  = document.getElementById('mensaje').value.trim();
+
+      if (!nombre || !correo || !programa || !mensaje) {
+        alert('Por favor completa todos los campos obligatorios.');
+        return;
+      }
+
+      if (!correo.includes('@')) {
+        alert('Ingresa un correo válido.');
+        return;
+      }
+
+      // Show success
+      form.style.display = 'none';
+      successDiv.style.display = 'block';
+    });
+
+    function resetForm() {
+      form.reset();
+      form.style.display = 'grid';
+      successDiv.style.display = 'none';
+    }
+  </script>
+</body>
+</html>
